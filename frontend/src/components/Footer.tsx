@@ -9,11 +9,11 @@ export default function Footer() {
 						</svg>
 					</div>
 					<span className="text-sm font-black uppercase tracking-tighter text-white">
-						Aether <span className="text-blue-500">Flow</span>
+						Sprint <span className="text-blue-500">Planner</span>
 					</span>
 				</div>
 				<p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-					&copy; {new Date().getFullYear()} Aether Orchestration Systems. All rights reserved.
+					&copy; {new Date().getFullYear()} Sprint Planner. All rights reserved.
 				</p>
 				<div className="flex gap-6">
 					<span className="text-[10px] font-black text-slate-700 uppercase tracking-widest cursor-pointer hover:text-slate-400">Security</span>

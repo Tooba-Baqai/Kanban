@@ -35,6 +35,7 @@ function BoardPage() {
     const [isAiModalOpen, setIsAiModalOpen] = useState(false);
     const [aiGoal, setAiGoal] = useState("");
     const [aiSuggestions, setAiSuggestions] = useState<Partial<Task>[]>([]);
+    const [aiCount, setAiCount] = useState(3);
     const [isAiGenerating, setIsAiGenerating] = useState(false);
 
     // Task Modal (Create/Edit)
@@ -106,7 +107,7 @@ function BoardPage() {
         if (!aiGoal.trim()) return;
         try {
             setIsAiGenerating(true);
-            const data = await aiBreakdown(aiGoal);
+            const data = await aiBreakdown(aiGoal, aiCount);
             setAiSuggestions(data.tasks);
         } catch (error) {
             console.error("AI Generation failed", error);
@@ -202,7 +203,7 @@ function BoardPage() {
                                     .map((task) => (
                                         <div
                                             key={task.id}
-                                            className="glass-card p-8 rounded-[1.5rem] hover:bg-panel/80 transition-all group/card border-border relative overflow-hidden shadow-lg h-full"
+                                            className="glass-card p-6 rounded-[1.5rem] hover:bg-panel/80 transition-all group/card border-border relative overflow-hidden shadow-lg"
                                         >
                                             <div className="absolute top-0 left-0 w-1.5 h-full opacity-40 group-hover/card:opacity-100 transition-opacity" style={{
                                                 backgroundColor: task.priority === 'High' ? '#ef4444' : task.priority === 'Medium' ? '#3b82f6' : '#64748b'
@@ -341,30 +342,83 @@ function BoardPage() {
                         <div className="p-12 space-y-10">
                             {!aiSuggestions.length ? (
                                 <div className="space-y-8 text-center py-10">
-                                    <input
-                                        autoFocus
-                                        type="text"
-                                        value={aiGoal}
-                                        onChange={(e) => setAiGoal(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate()}
-                                        className="w-full bg-panel border-b-2 border-border py-4 px-2 text-text focus:outline-none focus:border-brand-blue transition-all text-2xl font-black placeholder:text-muted/20"
-                                        placeholder="INPUT MISSION DIRECTIVE"
-                                    />
-                                    <button
-                                        onClick={handleAiGenerate}
-                                        disabled={isAiGenerating || !aiGoal.trim()}
-                                        className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-black px-12 py-5 rounded-2xl transition-all shadow-xl shadow-blue-600/30 uppercase tracking-[0.2em] text-sm"
-                                    >
-                                        {isAiGenerating ? 'CALCULATING...' : 'EXECUTE ANALYSIS'}
-                                    </button>
+                                        <input
+                                            autoFocus
+                                            type="text"
+                                            value={aiGoal}
+                                            onChange={(e) => setAiGoal(e.target.value)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate()}
+                                            className="w-full bg-panel border-b-2 border-border py-4 px-2 text-text focus:outline-none focus:border-brand-blue transition-all text-2xl font-black placeholder:text-muted/20"
+                                            placeholder="INPUT MISSION DIRECTIVE"
+                                        />
+                                        <div className="flex flex-col items-center gap-4">
+                                            <div className="flex justify-between w-full text-[10px] font-black text-muted uppercase tracking-widest px-2">
+                                                <span>Complexity Level</span>
+                                                <span className="text-brand-blue">{aiCount} Entities</span>
+                                            </div>
+                                            <input
+                                                type="range"
+                                                min="1"
+                                                max="10"
+                                                value={aiCount}
+                                                onChange={(e) => setAiCount(parseInt(e.target.value))}
+                                                className="w-full h-1.5 bg-border rounded-lg appearance-none cursor-pointer accent-brand-blue"
+                                            />
+                                        </div>
+                                        <button
+                                            onClick={handleAiGenerate}
+                                            disabled={isAiGenerating || !aiGoal.trim()}
+                                            className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-black px-12 py-5 rounded-2xl transition-all shadow-xl shadow-blue-600/30 uppercase tracking-[0.2em] text-sm"
+                                        >
+                                            {isAiGenerating ? 'CALCULATING...' : 'EXECUTE ANALYSIS'}
+                                        </button>
                                 </div>
                             ) : (
                                 <div className="space-y-6">
                                     <div className="space-y-4 max-h-[400px] overflow-y-auto pr-4 scrollbar-hide">
                                         {aiSuggestions?.map((s, idx) => (
-                                            <div key={idx} className="bg-bg/50 border border-border p-6 rounded-2xl">
-                                                <h4 className="text-text font-black uppercase text-sm mb-2">{s.title}</h4>
-                                                <p className="text-muted text-sm font-medium leading-relaxed">{s.description}</p>
+                                            <div key={idx} className="bg-bg/50 border border-border p-6 rounded-2xl space-y-4">
+                                                <input
+                                                    type="text"
+                                                    value={s.title}
+                                                    onChange={(e) => {
+                                                        const newSuggestions = [...aiSuggestions];
+                                                        newSuggestions[idx] = { ...s, title: e.target.value };
+                                                        setAiSuggestions(newSuggestions);
+                                                    }}
+                                                    className="w-full bg-transparent text-text font-black uppercase text-sm border-b border-border/30 focus:border-brand-blue focus:outline-none pb-1"
+                                                    placeholder="Task Title"
+                                                />
+                                                <textarea
+                                                    value={s.description}
+                                                    onChange={(e) => {
+                                                        const newSuggestions = [...aiSuggestions];
+                                                        newSuggestions[idx] = { ...s, description: e.target.value };
+                                                        setAiSuggestions(newSuggestions);
+                                                    }}
+                                                    className="w-full bg-transparent text-muted text-sm font-medium leading-relaxed focus:outline-none resize-none border-b border-border/30 focus:border-brand-blue pb-1"
+                                                    rows={2}
+                                                    placeholder="Task Description"
+                                                />
+                                                <div className="flex gap-2">
+                                                    {(["Low", "Medium", "High"] as Priority[]).map((p) => (
+                                                        <button
+                                                            key={p}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                const newSuggestions = [...aiSuggestions];
+                                                                newSuggestions[idx] = { ...s, priority: p };
+                                                                setAiSuggestions(newSuggestions);
+                                                            }}
+                                                            className={`px-3 py-1 text-[9px] font-black rounded-lg border transition-all uppercase tracking-widest ${s.priority === p
+                                                                ? 'bg-brand-blue border-brand-blue text-white shadow-lg shadow-brand-blue/20'
+                                                                : 'bg-panel/50 border-border text-muted hover:border-muted/30'
+                                                                }`}
+                                                        >
+                                                            {p}
+                                                        </button>
+                                                    ))}
+                                                </div>
                                             </div>
                                         ))}
                                     </div>

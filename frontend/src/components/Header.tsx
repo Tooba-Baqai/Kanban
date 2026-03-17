@@ -16,7 +16,7 @@ export default function Header() {
 							</svg>
 						</div>
 						<span className="text-xl font-black text-text group-hover:bg-gradient-to-r group-hover:from-text group-hover:to-brand-blue transition-all uppercase tracking-tighter">
-							Aether <span className="text-brand-blue">Flow</span>
+							Sprint <span className="text-brand-blue">Planner</span>
 						</span>
 					</Link>
 

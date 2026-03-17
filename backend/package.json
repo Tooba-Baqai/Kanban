@@ -4,24 +4,30 @@
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch src/index.ts"
+    "dev": "bun run --watch src/index.ts",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio --port 4984"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.41",
-    "@elysiajs/cors": "^1.4.1",
+    "@elysiajs/cors": "^1.1.1",
     "@fastify/autoload": "^6.3.1",
     "@fastify/cors": "^11.2.0",
+    "@openrouter/ai-sdk-provider": "^2.3.0",
+    "@sinclair/typebox": "^0.34.48",
     "ai": "^6.0.116",
     "better-sqlite3": "^12.6.2",
     "dotenv": "^17.3.1",
     "drizzle-orm": "^0.45.1",
-    "elysia": "latest",
+    "elysia": "1.1.25",
     "fastify": "^5.8.1",
+    "jiti": "^2.6.1",
     "zod": "^4.3.6",
     "zod-to-json-schema": "^3.25.1"
   },
   "devDependencies": {
-    "bun-types": "latest",
     "drizzle-kit": "^0.31.9",
     "tsx": "^4.21.0"
   },

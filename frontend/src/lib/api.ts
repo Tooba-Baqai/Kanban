@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3001';
+const API_URL = 'http://localhost:3005';
 
 export async function fetchBoards() {
     const res = await fetch(`${API_URL}/boards`);
@@ -51,11 +51,11 @@ export async function deleteTask(id: number) {
     return res.json();
 }
 
-export async function aiBreakdown(goal: string) {
+export async function aiBreakdown(goal: string, count: number = 3) {
     const res = await fetch(`${API_URL}/tasks/ai-breakdown`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ goal }),
+        body: JSON.stringify({ goal, count }),
     });
     return res.json();
 }
